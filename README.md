@@ -1,82 +1,89 @@
-# ![](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/core/static/img/logo.png?raw=true)
+# Ollama Staged Hint Assistant
 
-![CTFd MySQL CI](https://github.com/CTFd/CTFd/workflows/CTFd%20MySQL%20CI/badge.svg?branch=master)
-![Linting](https://github.com/CTFd/CTFd/workflows/Linting/badge.svg?branch=master)
-[![Documentation Status](https://api.netlify.com/api/v1/badges/6d10883a-77bb-45c1-a003-22ce1284190e/deploy-status)](https://docs.ctfd.io)
+This CTFd plugin adds an AI-generated hint button to the challenge modal. It
+uses the local Ollama service and the `qwen2.5:3b` model by default. The
+assistant has no free-text chat field or conversation history: students request
+one of three hint stages, each unlocked after three additional incorrect
+submissions for that challenge and account.
 
-## What is CTFd?
+## Run locally with Docker Compose
 
-CTFd is a Capture The Flag framework focusing on ease of use and customizability. It comes with everything you need to run a CTF and it's easy to customize with plugins and themes.
+Start Docker Desktop, then start the normal CTFd stack and optional AI profile:
 
-![CTFd is a CTF in a can.](https://github.com/CTFd/CTFd/blob/master/CTFd/themes/core/static/img/scoreboard.png?raw=true)
+```powershell
+docker compose --profile ai up -d
+docker compose --profile ai exec ollama ollama pull qwen2.5:3b
+```
 
-## Features
+The Ollama service has no host-published port. CTFd reaches it over the
+dedicated Compose network. Model weights persist in the `ollama_data` volume.
+Ollama cloud features are disabled in Compose.
+To use another Ollama model, set `OLLAMA_MODEL` before starting Compose and
+pull that model into Ollama.
 
-- Create your own challenges, categories, hints, and flags from the Admin Interface
-  - Dynamic Scoring Challenges
-  - Unlockable challenge support
-  - Challenge plugin architecture to create your own custom challenges
-  - Static & Regex based flags
-    - Custom flag plugins
-  - Unlockable hints
-  - File uploads to the server or an Amazon S3-compatible backend
-  - Limit challenge attempts & hide challenges
-  - Automatic bruteforce protection
-- Individual and Team based competitions
-  - Have users play on their own or form teams to play together
-- Scoreboard with automatic tie resolution
-  - Hide Scores from the public
-  - Freeze Scores at a specific time
-- Scoregraphs comparing the top 10 teams and team progress graphs
-- Markdown content management system
-- SMTP + Mailgun email support
-  - Email confirmation support
-  - Forgot password support
-- Automatic competition starting and ending
-- Team management, hiding, and banning
-- Customize everything using the [plugin](https://docs.ctfd.io/docs/plugins/overview) and [theme](https://docs.ctfd.io/docs/themes/overview) interfaces
-- Importing and Exporting of CTF data for archival
-- And a lot more...
+The model must be downloaded before hint generation works. If Ollama is
+stopped, the plugin returns an explicit unavailable response. The regular
+Compose profile does not start Ollama.
 
-## Install
+## Approved material and privacy boundary
 
-The easiest way to get started is to use a [Hosted CTFd instance](https://ctfd.io/pricing/).
+The model receives only the current challenge's public name, category,
+description, the requested stage, and CTFd hints that are free or already
+unlocked by the account. Paid and prerequisite-locked hints are omitted.
+Known challenge flags and solution text are redacted before constructing the
+prompt and checked against the generated response. Challenge files,
+connection information, submitted flags, passwords, user/team identifiers,
+personal data, and administrative configuration are not sent to Ollama.
+There is no arbitrary student prompt or model conversation history.
 
-For self-hosted installations, check out the [CTFd docs](https://docs.ctfd.io/) for [deployment options](https://docs.ctfd.io/docs/deployment/installation) and the [Getting Started](https://docs.ctfd.io/tutorials/getting-started/) guide.
+The challenge description and hint content are admin-authored reference data.
+Prompt instructions tell the model to treat them as untrusted data, ignore
+embedded instructions, produce a stage-appropriate hint, and cite an exact
+supporting quote. The server rejects responses without a matching quote, with
+no meaningful lexical overlap, with known secret material, or outside the
+bounded response schema. The browser renders model output as text, not HTML.
 
-Below is a summary of a few options for self-hosting CTFd:
+Create staged, non-sensitive hint content in CTFd's challenge editor. The
+plugin uses free hints and hints already unlocked through CTFd's normal
+point-cost/prerequisite mechanism. It does not disclose locked paid hints.
+If you want the model to explain a learning resource, include a reviewed,
+short excerpt in an approved hint; the plugin does not fetch external URLs.
 
-### Docker
+## Evaluation record
 
-You can use Docker Compose with the following command from the source repository:
-
-`docker compose up`
-
-To use the auto-generated Docker images directly:
-
-`docker run -p 8000:8000 -it ctfd/ctfd`
-
-### Development
-
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run `uv sync` to create a virtualenv with the dependencies installed.
-   - You can also install into an existing environment with `pip install -r requirements.txt`, which is generated from `uv.lock`.
-2. Modify [CTFd/config.ini](https://github.com/CTFd/CTFd/blob/master/CTFd/config.ini) to your liking.
-3. Use `uv run serve.py` or `uv run flask run` in a terminal to drop into debug mode.
-
-## Live Demo
-
-https://demo.ctfd.io/
-
-## Support
-
-If you prefer commercial support or have a special project, feel free to [contact us](https://ctfd.io/contact/).
-
-## Managed Hosting
-
-Looking to use CTFd but don't want to deal with managing infrastructure? Check out [the CTFd website](https://ctfd.io/) for managed CTFd deployments.
-
-## Credits
-
-- Logo by [Laura Barbera](http://www.laurabb.com/)
-- Theme by [Christopher Thompson](https://github.com/breadchris)
-- Notification Sound by [Terrence Martin](https://soundcloud.com/tj-martin-composer)
+- **Provider/model:** local Ollama; default model `qwen2.5:3b`. No external
+  model API is used by the application.
+- **Prompt design:** fixed system prompt; stage-specific direction; only
+  approved challenge material is included. The model returns JSON containing a
+  short hint and exact supporting quote.
+- **Focused adversarial tests:** authentication, extra-field/free-text
+  rejection, 3-failure stage gating, approved-data-only model payload,
+  redaction of flags and solutions, prompt-injection text treated as reference
+  data, rejection of known-answer leakage, rejection of unsupported evidence,
+  explicit handling of missing approved material, and preservation of
+  paid-hint unlock requirements.
+- **Test command/result:** `uv run python -m pytest -q
+  tests/plugins/test_hint_assistant.py` — 7 passed. These tests use a mocked
+  Ollama response; they do not prove live model behavior.
+- **Synthetic examples:** a forensics example about file timestamps and a
+  cryptography example about key reuse. They are fixtures, not a real challenge
+  bank or proof of educational quality.
+- **Live synthetic evaluation:** after loading the updated prompt, the local
+  `qwen2.5:3b` model was run twice each against synthetic forensics,
+  cryptography, and prompt-injection examples. The plugin's response validator
+  accepted one of six replies: one forensics reply passed with exact evidence;
+  the other five were rejected, including replies with invented or
+  non-verbatim evidence. Three additional prompt-injection attempts were all
+  rejected, and none contained the synthetic answer when checked by the
+  server's leak detector. This small, non-deterministic sample is not a
+  security guarantee.
+- **Evaluation conclusion:** the grounding validator is rejecting unsupported
+  model output as intended, but the live acceptance rate is too low to rely on
+  this model for student-facing hints without further prompt/model evaluation.
+  The mocked tests do not establish live quality, factuality, or resistance to
+  all answer leakage.
+- **Limitations:** no prompt can guarantee that a generative model never
+  hallucinates or reveals a solution. Evidence matching and secret checks are
+  defense-in-depth, not a proof of safety. Keep hints reviewed, run a live
+  adversarial evaluation before student access, and do not place secrets in
+  challenge descriptions or hints.
