@@ -5,8 +5,9 @@ from flask_restx import Namespace, Resource
 from sqlalchemy import select
 
 from CTFd.cache import cache, make_cache_key
-from CTFd.models import Brackets, Users, db
+from CTFd.models import Brackets, Solves, Users, db
 from CTFd.utils import get_config
+from CTFd.utils.dates import unix_time_to_utc
 from CTFd.utils.decorators.visibility import (
     check_account_visibility,
     check_score_visibility,
@@ -30,6 +31,18 @@ class ScoreboardList(Resource):
         response = []
         mode = get_config("user_mode")
         account_type = get_mode_as_word()
+        account_id_column = Solves.team_id if mode == TEAMS_MODE else Solves.user_id
+        solve_counts_query = db.session.query(
+            account_id_column, db.func.count(Solves.id)
+        )
+        freeze = get_config("freeze")
+        if freeze:
+            solve_counts_query = solve_counts_query.filter(
+                Solves.date < unix_time_to_utc(freeze)
+            )
+        solve_counts = dict(
+            solve_counts_query.group_by(account_id_column).all()
+        )
 
         if mode == TEAMS_MODE:
             r = db.session.execute(
@@ -75,6 +88,7 @@ class ScoreboardList(Resource):
                 "oauth_id": x.oauth_id,
                 "name": x.name,
                 "score": int(x.score),
+                "solves": int(solve_counts.get(x.account_id, 0)),
                 "bracket_id": x.bracket_id,
                 "bracket_name": x.bracket_name,
             }

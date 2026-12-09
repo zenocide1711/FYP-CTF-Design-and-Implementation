@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">PLAYER MILESTONES</p>
+      <h1>Achievements</h1>
+      <p class="text-secondary">{{ earned_count }} of {{ achievements|length }} earned</p>
+    </div>
+  </section>
+
+  <div class="container py-4">
+    {% include "components/errors.html" %}
+    <div class="row g-3">
+      {% for achievement in achievements %}
+        <div class="col-md-6 col-lg-4">
+          <article class="achievement-card h-100 {{ 'is-earned' if achievement.earned else 'is-locked' }}">
+            <div class="achievement-icon">
+              <i class="fas {{ achievement.icon }}" aria-hidden="true"></i>
+            </div>
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h2 class="h5 mb-1">{{ achievement.name }}</h2>
+              {% if achievement.earned %}
+                <span class="badge text-bg-success">Earned</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Locked</span>
+              {% endif %}
+            </div>
+            <p class="text-secondary mt-2">{{ achievement.description }}</p>
+            <div class="progress" role="progressbar"
+                 aria-label="{{ achievement.name }} progress"
+                 aria-valuenow="{{ achievement.percent }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: {{ achievement.percent }}%"></div>
+            </div>
+            <small class="text-secondary">{{ achievement.current }} / {{ achievement.target }}</small>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

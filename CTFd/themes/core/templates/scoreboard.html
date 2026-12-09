@@ -1,68 +1,49 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
+  <section class="page-hero">
     <div class="container">
-      <h1>
-        {% trans %}Scoreboard{% endtrans %}
-      </h1>
+      <p class="eyebrow">PERSONAL SCORE</p>
+      <h1>My Score</h1>
+      <p class="text-secondary">Your points, solve progress, and achievements.</p>
     </div>
-  </div>
-  <div class="container">
+  </section>
+
+  <div class="container py-3">
     {% include "components/errors.html" %}
+    {% include "users/profile_stats.html" %}
 
-    <div id="score-graph" class="align-items-center" :class="{'d-flex': show, 'd-none': !show}" x-data="ScoreboardDetail" x-ref="scoregraph" @bracket-change.window="activeBracket=$event.detail; update();">
-      <div class="col-md-12 text-center">
-        <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+    <section class="profile-stats-panel my-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Recent solves</h2>
+        <a href="{{ url_for('users.private') }}">Full profile</a>
       </div>
-    </div>
-
-    <div id="scoreboard" class="row" x-data="ScoreboardList">
-      <template x-if="brackets.length && standings.length">
-        <div class="col-md-12 py-3">
-          <nav class="nav nav-pills nav-fill">
-            <button :class="{'nav-link': true, 'active': !activeBracket}" @click="activeBracket=null">{% trans %}All{% endtrans %}</button>
-            <template x-for="bracket in brackets">
-              <button :class="{'nav-link': true, 'active': activeBracket == bracket.id}" x-text="bracket.name" @click="activeBracket=bracket.id"></button>
-            </template>
-          </nav>
-        </div>
-      </template>
-
-      <div class="col-md-12" x-show="standings.length">
-        <table class="table table-striped align-middle">
-          <thead>
-          <tr>
-            <th style="width: 10px">{% trans %}Place{% endtrans %}</th>
-            <th class="text-start ps-3">{{ get_mode_as_word(capitalize=True) }}</th>
-            <th>{% trans %}Score{% endtrans %}</th>
-          </tr>
-          </thead>
-
-          <tbody>
-            <template x-for="(standing, index) in standings.filter(i => activeBracket ? i.bracket_id==activeBracket : true)">
+      {% if user.solves %}
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
               <tr>
-                <th scope="row" class="text-center" x-text="index + 1"></th>
-                <td class="text-start">
-                  <a :href="standing.account_url" x-text="standing.name"></a>
-                  <template x-if="standing.bracket_name">
-                    <span class="badge bg-secondary ms-2" x-text="standing.bracket_name"></span>
-                  </template>
-                </td>
-                <td x-text="standing.score"></td>
+                <th>Challenge</th>
+                <th>Difficulty</th>
+                <th>Points</th>
+                <th>Solved</th>
               </tr>
-            </template>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="col-md-12" x-show="! standings.length">
-        <h3 class="text-center text-muted">{% trans %}Scoreboard is empty{% endtrans %}</h3>
-      </div>
-    </div>
+            </thead>
+            <tbody>
+              {% for solve in user.solves[:5] %}
+                <tr>
+                  <td>{{ solve.challenge.name }}</td>
+                  <td>{{ solve.challenge.difficulty|capitalize }}</td>
+                  <td>{{ solve.challenge.value }}</td>
+                  <td><span data-time="{{ solve.date|isoformat }}"></span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-secondary mb-0">Solve a challenge to start building your score.</p>
+      {% endif %}
+    </section>
   </div>
-{% endblock %}
-
-{% block scripts %}
-  {{ Assets.js("assets/js/scoreboard.js") }}
 {% endblock %}

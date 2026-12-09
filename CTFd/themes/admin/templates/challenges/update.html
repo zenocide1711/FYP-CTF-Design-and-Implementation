@@ -46,6 +46,20 @@
 	</div>
 	{% endblock %}
 
+	{% block difficulty %}
+	<div class="form-group">
+		<label>
+			Difficulty<br>
+			<small class="form-text text-muted">Easy is 100 points, Medium is 200 points, and Hard is 300 points.</small>
+		</label>
+		<select class="form-control custom-select chal-difficulty" name="difficulty">
+			<option value="easy" {% if challenge.difficulty == "easy" %}selected{% endif %}>Easy — 100 points</option>
+			<option value="medium" {% if challenge.difficulty == "medium" %}selected{% endif %}>Medium — 200 points</option>
+			<option value="hard" {% if challenge.difficulty == "hard" %}selected{% endif %}>Hard — 300 points</option>
+		</select>
+	</div>
+	{% endblock %}
+
 	{% block connection_info %}
 	<div class="form-group">
 		<label>
@@ -66,7 +80,7 @@
 				This is how many points teams will receive once they solve this challenge.
 			</small>
 		</label>
-		<input type="number" class="form-control chal-value" name="value" value="{{ challenge.value }}" required>
+		<input type="number" class="form-control chal-value" name="value" value="{{ challenge.value }}" readonly required>
 	</div>
 	{% endblock %}
 

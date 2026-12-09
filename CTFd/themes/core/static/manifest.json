@@ -1,11 +1,11 @@
 {
   "assets/js/index.js": {
-    "file": "assets/index.0eace8c9.js",
+    "file": "assets/index.b8656484.js",
     "src": "assets/js/index.js",
     "isEntry": true
   },
   "assets/js/page.js": {
-    "file": "assets/page.b92f623d.js",
+    "file": "assets/page.06f758b8.js",
     "src": "assets/js/page.js",
     "isEntry": true,
     "imports": [
@@ -13,7 +13,7 @@
     ]
   },
   "assets/js/setup.js": {
-    "file": "assets/setup.12e150b6.js",
+    "file": "assets/setup.4756cb2b.js",
     "src": "assets/js/setup.js",
     "isEntry": true,
     "imports": [
@@ -21,16 +21,16 @@
     ]
   },
   "assets/js/settings.js": {
-    "file": "assets/settings.1629a660.js",
+    "file": "assets/settings.89f893d4.js",
     "src": "assets/js/settings.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_clipboard.3674ce46.js"
+      "_clipboard.e5b41c57.js"
     ]
   },
   "assets/js/challenges.js": {
-    "file": "assets/challenges.19a4a00b.js",
+    "file": "assets/challenges.4857492e.js",
     "src": "assets/js/challenges.js",
     "isEntry": true,
     "imports": [
@@ -38,17 +38,17 @@
     ]
   },
   "assets/js/scoreboard.js": {
-    "file": "assets/scoreboard.8dc621b5.js",
+    "file": "assets/scoreboard.85a0e94f.js",
     "src": "assets/js/scoreboard.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_index.1cf73b05.js",
+      "_index.7276ae65.js",
       "_echarts.128204f2.js"
     ]
   },
   "assets/js/notifications.js": {
-    "file": "assets/notifications.c1915624.js",
+    "file": "assets/notifications.023be77a.js",
     "src": "assets/js/notifications.js",
     "isEntry": true,
     "imports": [
@@ -56,30 +56,30 @@
     ]
   },
   "assets/js/teams/public.js": {
-    "file": "assets/teams_public.f0188e3c.js",
+    "file": "assets/teams_public.ff254071.js",
     "src": "assets/js/teams/public.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_userscore.e279facc.js",
-      "_index.1cf73b05.js",
+      "_userscore.4a47545e.js",
+      "_index.7276ae65.js",
       "_echarts.128204f2.js"
     ]
   },
   "assets/js/teams/private.js": {
-    "file": "assets/teams_private.eedbf9ca.js",
+    "file": "assets/teams_private.dc807ef2.js",
     "src": "assets/js/teams/private.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_clipboard.3674ce46.js",
-      "_userscore.e279facc.js",
-      "_index.1cf73b05.js",
+      "_clipboard.e5b41c57.js",
+      "_userscore.4a47545e.js",
+      "_index.7276ae65.js",
       "_echarts.128204f2.js"
     ]
   },
   "assets/js/teams/list.js": {
-    "file": "assets/teams_list.c789059e.js",
+    "file": "assets/teams_list.1b8b6e8c.js",
     "src": "assets/js/teams/list.js",
     "isEntry": true,
     "imports": [
@@ -87,29 +87,29 @@
     ]
   },
   "assets/js/users/public.js": {
-    "file": "assets/users_public.3269228d.js",
+    "file": "assets/users_public.f4bf81dd.js",
     "src": "assets/js/users/public.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_userscore.e279facc.js",
-      "_index.1cf73b05.js",
+      "_userscore.4a47545e.js",
+      "_index.7276ae65.js",
       "_echarts.128204f2.js"
     ]
   },
   "assets/js/users/private.js": {
-    "file": "assets/users_private.0ea2414e.js",
+    "file": "assets/users_private.6c108caf.js",
     "src": "assets/js/users/private.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_userscore.e279facc.js",
-      "_index.1cf73b05.js",
+      "_userscore.4a47545e.js",
+      "_index.7276ae65.js",
       "_echarts.128204f2.js"
     ]
   },
   "assets/js/users/list.js": {
-    "file": "assets/users_list.91188339.js",
+    "file": "assets/users_list.cc7471d5.js",
     "src": "assets/js/users/list.js",
     "isEntry": true,
     "imports": [
@@ -117,34 +117,34 @@
     ]
   },
   "assets/js/color_mode_switcher.js": {
-    "file": "assets/color_mode_switcher.52334129.js",
+    "file": "assets/color_mode_switcher.4a56122b.js",
     "src": "assets/js/color_mode_switcher.js",
     "isEntry": true
   },
   "_echarts.128204f2.js": {
     "file": "assets/echarts.128204f2.js"
   },
-  "_clipboard.3674ce46.js": {
-    "file": "assets/clipboard.3674ce46.js",
+  "_clipboard.e5b41c57.js": {
+    "file": "assets/clipboard.e5b41c57.js",
     "imports": [
       "assets/js/index.js"
     ]
   },
-  "_index.1cf73b05.js": {
-    "file": "assets/index.1cf73b05.js",
+  "_index.7276ae65.js": {
+    "file": "assets/index.7276ae65.js",
     "imports": [
       "_echarts.128204f2.js"
     ]
   },
-  "_userscore.e279facc.js": {
-    "file": "assets/userscore.e279facc.js",
+  "_userscore.4a47545e.js": {
+    "file": "assets/userscore.4a47545e.js",
     "imports": [
       "assets/js/index.js",
-      "_index.1cf73b05.js"
+      "_index.7276ae65.js"
     ]
   },
   "assets/scss/main.scss": {
-    "file": "assets/main.c026cfc5.css",
+    "file": "assets/main.f819217b.css",
     "src": "assets/scss/main.scss",
     "isEntry": true
   }

@@ -9,8 +9,7 @@ function getPreferredTheme() {
   if (storedTheme) {
     return storedTheme;
   }
-  // Firefox with 'resistFingerprint' activated always returns light
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "dark";
 }
 
 /**

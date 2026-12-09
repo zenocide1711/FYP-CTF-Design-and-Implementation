@@ -10,6 +10,7 @@
 			<th class="sort-col"><b>User</b></th>
 			<th class="sort-col"><b>Bracket</b></th>
 			<th class="sort-col"><b>Score</b></th>
+			<th class="sort-col"><b>Challenges Solved</b></th>
 			<th class="sort-col"><b>Visibility</b></th>
 		</tr>
 	</thead>
@@ -42,6 +43,7 @@
 				<span class="badge badge-secondary">{{ standing.bracket_name }}</span>
 			</td>
 			<td>{{ standing.score }}</td>
+			<td>{{ user_solve_counts.get(standing.user_id, 0) }}</td>
 			<td>
 				{% if standing.hidden %}
 					<span class="badge badge-danger">hidden</span>

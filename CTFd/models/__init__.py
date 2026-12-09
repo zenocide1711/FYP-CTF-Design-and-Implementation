@@ -117,6 +117,9 @@ class Challenges(db.Model):
     next_id = db.Column(db.Integer, db.ForeignKey("challenges.id", ondelete="SET NULL"))
     max_attempts = db.Column(db.Integer, default=0)
     value = db.Column(db.Integer)
+    difficulty = db.Column(
+        db.String(16), nullable=False, default="medium", server_default="medium"
+    )
     category = db.Column(db.String(80))
     type = db.Column(db.String(80))
     state = db.Column(db.String(80), nullable=False, default="visible")

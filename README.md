@@ -38,6 +38,24 @@ CTFd is a Capture The Flag framework focusing on ease of use and customizability
 - Importing and Exporting of CTF data for archival
 - And a lot more...
 
+## University CTF enhancements
+
+This project includes a dark, responsive player interface, challenge search and
+difficulty filters, achievement progress, player statistics, and a searchable
+leaderboard. The signed-in user's personal score is available at `/scoreboard`,
+rankings are at `/leaderboard`, and admins can review account scores at
+`/admin/scoreboard`. Static challenges use Easy (100), Medium (200), or Hard (300)
+points; choose the difficulty in the admin challenge editor. Existing static
+challenge values are assigned the nearest difficulty level during migration.
+CTFd's existing dynamic scoring remains available for dynamic challenges.
+
+To run locally, install the Python dependencies with `uv sync`, build the core
+theme assets with `corepack yarn install --frozen-lockfile` and
+`corepack yarn build` from `CTFd/themes/core`, then start CTFd with
+`uv run serve.py`. Existing database upgrades run through CTFd's migration
+process on startup; SQLite installations also apply the difficulty column
+upgrade when they start.
+
 ## Install
 
 The easiest way to get started is to use a [Hosted CTFd instance](https://ctfd.io/pricing/).

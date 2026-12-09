@@ -31,6 +31,11 @@ from CTFd.plugins.challenges.logic import (
     challenge_attempt_team,
 )
 from CTFd.utils.dates import parse_iso_datetime
+from CTFd.utils.difficulty import (
+    difficulty_for_points,
+    normalize_difficulty,
+    points_for_difficulty,
+)
 from CTFd.utils.uploads import delete_file
 from CTFd.utils.user import get_ip
 
@@ -72,6 +77,15 @@ class BaseChallenge(object):
         :return:
         """
         data = dict(request.form or request.get_json() or {})
+        data["difficulty"] = normalize_difficulty(
+            data.get(
+                "difficulty",
+                difficulty_for_points(data.get("initial", data.get("value"))),
+            )
+        )
+        if data.get("function", "static") == "static":
+            data["value"] = points_for_difficulty(data["difficulty"])
+
         if "scheduled_at" in data:
             try:
                 data["scheduled_at"] = parse_iso_datetime(data["scheduled_at"])
@@ -114,6 +128,7 @@ class BaseChallenge(object):
             "id": challenge.id,
             "name": challenge.name,
             "value": challenge.value,
+            "difficulty": challenge.difficulty,
             "description": challenge.description,
             "attribution": challenge.attribution,
             "connection_info": challenge.connection_info,
@@ -151,6 +166,11 @@ class BaseChallenge(object):
         :return:
         """
         data = dict(request.form or request.get_json() or {})
+        if "difficulty" in data:
+            data["difficulty"] = normalize_difficulty(data["difficulty"])
+        elif "value" in data and challenge.function == "static":
+            data["difficulty"] = difficulty_for_points(data["value"])
+
         if "scheduled_at" in data:
             try:
                 data["scheduled_at"] = parse_iso_datetime(data["scheduled_at"])
@@ -166,6 +186,9 @@ class BaseChallenge(object):
                     db.session.rollback()
                     raise ChallengeUpdateException(f"Invalid input for '{attr}'")
             setattr(challenge, attr, value)
+
+        if challenge.function == "static":
+            challenge.value = points_for_difficulty(challenge.difficulty)
 
         for attr in ("initial", "minimum", "decay"):
             if (

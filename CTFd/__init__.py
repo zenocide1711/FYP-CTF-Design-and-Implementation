@@ -273,6 +273,12 @@ def create_app(config="CTFd.config.Config"):
                 cursor.close()
 
             db.create_all()
+            from CTFd.utils.migrations.challenge_difficulty import (
+                ensure_sqlite_challenge_difficulty,
+            )
+
+            with db.engine.begin() as connection:
+                ensure_sqlite_challenge_difficulty(connection)
             stamp_latest_revision()
         else:
             # This creates tables instead of db.create_all()

@@ -42,6 +42,20 @@
 	{% block attribution %}
 	{% endblock %}
 
+	{% block difficulty %}
+	<div class="form-group">
+		<label>
+			Difficulty:<br>
+			<small class="form-text text-muted">Easy is 100 points, Medium is 200 points, and Hard is 300 points.</small>
+		</label>
+		<select class="form-control custom-select chal-difficulty" name="difficulty">
+			<option value="easy">Easy — 100 points</option>
+			<option value="medium" selected>Medium — 200 points</option>
+			<option value="hard">Hard — 300 points</option>
+		</select>
+	</div>
+	{% endblock %}
+
 	{% block value %}
 	<div class="form-group">
 		<label>
@@ -50,7 +64,7 @@
 				This is how many points are rewarded for solving this challenge.
 			</small>
 		</label>
-		<input type="number" class="form-control" name="value" placeholder="Enter value" required>
+		<input type="number" class="form-control chal-value" name="value" value="200" readonly required>
 	</div>
 	{% endblock %}
 

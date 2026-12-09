@@ -6,8 +6,8 @@ import { embed } from "./utils/graphs/echarts";
 window.Alpine = Alpine;
 window.CTFd = CTFd;
 
-// Default scoreboard polling interval to every 5 minutes
-const scoreboardUpdateInterval = window.scoreboardUpdateInterval || 300000;
+// Refresh rankings frequently so recent solves appear promptly.
+const scoreboardUpdateInterval = window.scoreboardUpdateInterval || 30000;
 
 Alpine.data("ScoreboardDetail", () => ({
   data: {},
@@ -37,6 +37,17 @@ Alpine.data("ScoreboardList", () => ({
   standings: [],
   brackets: [],
   activeBracket: null,
+  query: "",
+
+  visibleStandings() {
+    const query = this.query.trim().toLowerCase();
+    return this.standings.filter(standing => {
+      const inBracket =
+        !this.activeBracket || standing.bracket_id == this.activeBracket;
+      const matchesSearch = !query || standing.name.toLowerCase().includes(query);
+      return inBracket && matchesSearch;
+    });
+  },
 
   async update() {
     this.brackets = await CTFd.pages.scoreboard.getBrackets(CTFd.config.userMode);

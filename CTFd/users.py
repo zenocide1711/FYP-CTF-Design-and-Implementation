@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, url_for
 
 from CTFd.models import Users
 from CTFd.utils import config
+from CTFd.utils.achievements import get_achievement_progress, get_profile_stats
 from CTFd.utils.decorators import authed_only
 from CTFd.utils.decorators.visibility import (
     check_account_visibility,
@@ -61,8 +62,22 @@ def private():
         "users/private.html",
         user=user,
         account=user.account,
+        profile_stats=get_profile_stats(user, admin=True),
         infos=infos,
         errors=errors,
+    )
+
+
+@users.route("/achievements")
+@authed_only
+def achievements():
+    user = get_current_user()
+    progress = get_achievement_progress(user)
+    return render_template(
+        "users/achievements.html",
+        achievements=progress,
+        earned_count=sum(item["earned"] for item in progress),
+        user=user,
     )
 
 
@@ -78,5 +93,10 @@ def public(user_id):
         infos.append("Scoreboard has been frozen")
 
     return render_template(
-        "users/public.html", user=user, account=user.account, infos=infos, errors=errors
+        "users/public.html",
+        user=user,
+        account=user.account,
+        profile_stats=get_profile_stats(user),
+        infos=infos,
+        errors=errors,
     )

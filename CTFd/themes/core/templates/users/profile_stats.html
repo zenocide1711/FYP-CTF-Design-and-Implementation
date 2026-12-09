@@ -1,0 +1,43 @@
+<section class="profile-stats-panel my-4" aria-label="Player statistics">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Player statistics</h2>
+    {% if authed() and User.id == user.id %}
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('users.achievements') }}">View achievements</a>
+    {% endif %}
+  </div>
+  <div class="row g-3">
+    <div class="col-6 col-lg">
+      <div class="stat-card"><span>Total points</span><strong>{{ profile_stats.points }}</strong></div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="stat-card"><span>Challenges solved</span><strong>{{ profile_stats.solves }}</strong></div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="stat-card"><span>Leaderboard rank</span><strong>{{ profile_stats.rank or "—" }}</strong></div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="stat-card"><span>Easy</span><strong>{{ profile_stats.difficulty_counts.easy }}</strong></div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="stat-card"><span>Medium</span><strong>{{ profile_stats.difficulty_counts.medium }}</strong></div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="stat-card"><span>Hard</span><strong>{{ profile_stats.difficulty_counts.hard }}</strong></div>
+    </div>
+  </div>
+  <div class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h3 class="h5 mb-0">Earned achievements</h3>
+      <span class="text-secondary">{{ profile_stats.earned_achievements }} / {{ profile_stats.achievements|length }}</span>
+    </div>
+    {% if profile_stats.earned_achievements %}
+      <div class="achievement-badges">
+        {% for achievement in profile_stats.achievements if achievement.earned %}
+          <span class="achievement-badge"><i class="fas {{ achievement.icon }}" aria-hidden="true"></i> {{ achievement.name }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-secondary mb-0">Solve a challenge to earn your first achievement.</p>
+    {% endif %}
+  </div>
+</section>

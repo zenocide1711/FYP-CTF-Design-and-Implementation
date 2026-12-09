@@ -281,6 +281,8 @@ Alpine.data("ChallengeBoard", () => ({
   loaded: false,
   challenges: [],
   challenge: null,
+  searchText: "",
+  difficultyFilter: "",
 
   async init() {
     this.challenges = await CTFd.pages.challenges.getChallenges();
@@ -327,7 +329,20 @@ Alpine.data("ChallengeBoard", () => ({
     let challenges = this.challenges;
 
     if (category !== null) {
-      challenges = this.challenges.filter(challenge => challenge.category === category);
+      challenges = challenges.filter(challenge => challenge.category === category);
+    }
+
+    if (this.difficultyFilter) {
+      challenges = challenges.filter(
+        challenge => challenge.difficulty === this.difficultyFilter,
+      );
+    }
+
+    const query = this.searchText.trim().toLowerCase();
+    if (query) {
+      challenges = challenges.filter(challenge =>
+        challenge.name.toLowerCase().includes(query),
+      );
     }
 
     try {

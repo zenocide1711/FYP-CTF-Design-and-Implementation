@@ -42,6 +42,12 @@ class ChallengeSchema(ma.ModelSchema):
         ],
     )
 
+    difficulty = field_for(
+        Challenges,
+        "difficulty",
+        validate=[validate.OneOf(choices=["easy", "medium", "hard"])],
+    )
+
     category = field_for(
         Challenges,
         "category",

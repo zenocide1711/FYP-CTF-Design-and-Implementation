@@ -12,6 +12,7 @@ from tests.helpers import (
     gen_challenge,
     gen_flag,
     gen_solve,
+    gen_team,
     get_scores,
     login_as_user,
     register_user,
@@ -38,6 +39,20 @@ def test_user_get_scoreboard_components():
         """Can a registered user load /api/v1/scoreboard/top/10"""
         r = client.get("/api/v1/scoreboard/top/10")
         assert r.status_code == 200
+    destroy_ctfd(app)
+
+
+def test_admin_scoreboard_includes_zero_score_accounts_in_team_mode():
+    app = create_ctfd(user_mode="teams")
+    with app.app_context():
+        team = gen_team(app.db, name="Test Team", member_count=1)
+        client = login_as_user(app, name="admin")
+
+        response = client.get("/admin/scoreboard")
+
+        assert response.status_code == 200
+        assert team.name.encode() in response.data
+        assert b"Challenges Solved" in response.data
     destroy_ctfd(app)
 
 
