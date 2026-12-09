@@ -86,10 +86,6 @@ CTFd/plugins/*
 !CTFd/plugins/challenges/
 !CTFd/plugins/dynamic_challenges/
 !CTFd/plugins/flags/
-!CTFd/plugins/hint_assistant/
-!CTFd/plugins/hint_assistant/**
-CTFd/plugins/hint_assistant/**/__pycache__/
-CTFd/plugins/hint_assistant/**/*.py[cod]
 !CTFd/plugins/*.py
 
 # non-default themes
