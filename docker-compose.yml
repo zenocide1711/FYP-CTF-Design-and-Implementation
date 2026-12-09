@@ -2,8 +2,6 @@ services:
   ctfd:
     build: .
     restart: always
-    ports:
-      - "8000:8000"
     environment:
       - UPLOAD_FOLDER=/var/uploads
       - DATABASE_URL=mysql+pymysql://ctfd:ctfd@db/ctfd
@@ -13,6 +11,8 @@ services:
       - ACCESS_LOG=-
       - ERROR_LOG=-
       - REVERSE_PROXY=true
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
     volumes:
       - .data/CTFd/logs:/var/log/CTFd
       - .data/CTFd/uploads:/var/uploads
@@ -27,6 +27,19 @@ services:
     networks:
         default:
         internal:
+        ollama:
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    profiles:
+      - ai
+    environment:
+      - OLLAMA_NO_CLOUD=true
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ollama
 
   # TODO: CTFd 4.0 Migrate to named volumes. Users will likely need to manually migrate existing files
   permissions:
@@ -75,3 +88,7 @@ networks:
     default:
     internal:
         internal: true
+    ollama:
+
+volumes:
+    ollama_data:
