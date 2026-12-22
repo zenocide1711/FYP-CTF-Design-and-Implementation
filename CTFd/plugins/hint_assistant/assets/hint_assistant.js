@@ -1,8 +1,28 @@
 (function () {
   "use strict";
 
-  const requestedStages = new Map();
   const routePrefix = "/plugins/hint-assistant/api/challenges/";
+  const synthesisStoragePrefix = "hint-assistant-synthesis-v2-";
+
+  function getSavedSynthesis(challengeId) {
+    try {
+      return window.sessionStorage.getItem(synthesisStoragePrefix + challengeId);
+    } catch (error) {
+      console.warn("Could not restore the combined hint.", error);
+      return null;
+    }
+  }
+
+  function saveSynthesis(challengeId, synthesis) {
+    try {
+      window.sessionStorage.setItem(
+        synthesisStoragePrefix + challengeId,
+        synthesis
+      );
+    } catch (error) {
+      console.warn("Could not save the combined hint.", error);
+    }
+  }
 
   function showMessage(container, text, isError) {
     const output = container.querySelector(".hint-assistant-output");
@@ -34,12 +54,12 @@
 
     const explanation = document.createElement("p");
     explanation.textContent =
-      "Hints unlock after three incorrect submissions per stage. The assistant uses approved challenge material only.";
+      "Unlock all three challenge hints and make three incorrect submissions, then ask the assistant to connect them.";
 
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn btn-outline-primary hint-assistant-button";
-    button.textContent = "Request hint";
+    button.textContent = "Combine my three hints";
 
     const output = document.createElement("p");
     output.className = "hint-assistant-output mt-3 mb-0";
@@ -48,17 +68,16 @@
 
     container.append(heading, explanation, button, output);
     submitRow.parentNode.insertBefore(container, submitRow);
+    const savedSynthesis = getSavedSynthesis(challengeId);
+    if (savedSynthesis) {
+      showMessage(container, "Combined hint: " + savedSynthesis, false);
+      button.textContent = "Hints combined";
+      button.disabled = true;
+    }
 
     button.addEventListener("click", async function () {
-      const stage = requestedStages.get(challengeId) || 1;
-      if (stage > 3) {
-        showMessage(container, "No further hint stages are available.", false);
-        button.disabled = true;
-        return;
-      }
-
       button.disabled = true;
-      button.textContent = "Generating a grounded hint...";
+      button.textContent = "Combining all three hints...";
       try {
         const root = (window.init && window.init.urlRoot) || "";
         const response = await fetch(
@@ -74,7 +93,7 @@
               "Content-Type": "application/json",
               "CSRF-Token": (window.init && window.init.csrfNonce) || "",
             },
-            body: JSON.stringify({ stage: stage }),
+            body: JSON.stringify({ stage: 4 }),
           }
         );
         const result = await response.json();
@@ -103,6 +122,12 @@
               "No approved learning material is configured for this challenge.",
               true
             );
+          } else if (result.error === "hint_stages_incomplete") {
+            showMessage(
+              container,
+              "Unlock all three challenge hints before combining them.",
+              true
+            );
           } else {
             showMessage(
               container,
@@ -114,21 +139,10 @@
         }
 
         const data = result.data;
-        showMessage(
-          container,
-          "Stage " +
-            data.stage +
-            ": " +
-            data.hint +
-            "\n\nBased on approved material: \"" +
-            data.evidence +
-            "\"",
-          false
-        );
-        requestedStages.set(challengeId, stage + 1);
-        button.textContent =
-          stage === 3 ? "No further stages" : "Request next hint";
-        if (stage === 3) button.disabled = true;
+        showMessage(container, "Combined hint: " + data.hint, false);
+        saveSynthesis(challengeId, data.hint);
+        button.textContent = "Hints combined";
+        button.disabled = true;
       } catch (_error) {
         showMessage(
           container,
@@ -136,7 +150,7 @@
           true
         );
       } finally {
-        if (!button.textContent.includes("No further stages")) {
+        if (button.textContent !== "Hints combined") {
           button.disabled = false;
         }
       }

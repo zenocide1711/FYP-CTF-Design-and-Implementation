@@ -17,12 +17,15 @@ scoreboard = Blueprint("scoreboard", __name__)
 
 @scoreboard.route("/scoreboard")
 @authed_only
+@check_score_visibility
 def listing():
     infos = get_infos()
     if config.is_scoreboard_frozen():
         infos.append("Scoreboard has been frozen")
 
     user = get_current_user()
+    if is_admin() is True and scores_visible() is False:
+        infos.append("Scores are not currently visible to users")
     return render_template(
         "scoreboard.html",
         user=user,

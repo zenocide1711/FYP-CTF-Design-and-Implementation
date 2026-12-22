@@ -70,6 +70,15 @@ def test_difficulty_points_are_awarded_once_on_solve():
         gen_flag(app.db, challenge_id=challenge_id, content="flag")
 
         user_client = login_as_user(app, name="user")
+        challenge_list = user_client.get("/api/v1/challenges")
+        assert challenge_list.status_code == 200
+        listed_challenge = next(
+            item
+            for item in challenge_list.get_json()["data"]
+            if item["id"] == challenge_id
+        )
+        assert listed_challenge["difficulty"] == "hard"
+
         attempt = {"challenge_id": challenge_id, "submission": "flag"}
         first_solve = user_client.post("/api/v1/challenges/attempt", json=attempt)
         duplicate_solve = user_client.post("/api/v1/challenges/attempt", json=attempt)
